@@ -1,0 +1,62 @@
+# Application Spring Boot dans Kubernetes : Deployment (2 réplicas) + Service NodePort
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studentmang-app
+  labels:
+    app: studentmang-app
+spec:
+  replicas: 2                          # 2 copies de l'application
+  selector:
+    matchLabels:
+      app: studentmang-app
+  template:
+    metadata:
+      labels:
+        app: studentmang-app
+    spec:
+      containers:
+        - name: app
+          image: azeeeeeeez/studentmang-app:latest   # image publiée par Jenkins sur Docker Hub
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql-service:3306/test_db?createDatabaseIfNotExist=true
+            - name: SPRING_DATASOURCE_USERNAME
+              value: root
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: root
+          readinessProbe:              # reçoit du trafic seulement quand l'app est prête
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:               # redémarré automatiquement s'il ne répond plus
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+---
+# Service : point d'accès unique qui répartit le trafic entre les 2 Pods
+apiVersion: v1
+kind: Service
+metadata:
+  name: studentmang-service
+spec:
+  type: NodePort
+  selector:
+    app: studentmang-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
