@@ -1,0 +1,9 @@
+# Charge automatiquement les dashboards du dossier /var/lib/grafana/dashboards
+apiVersion: 1
+
+providers:
+  - name: dashboards
+    folder: DevOps
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

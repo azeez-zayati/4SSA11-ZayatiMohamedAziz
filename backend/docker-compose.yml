@@ -1,4 +1,4 @@
-# Livraison continue : l'application Spring Boot + sa base MySQL, lancées ensemble
+# Livraison continue + supervision : Spring Boot, MySQL, Prometheus et Grafana
 services:
 
   # Base de données MySQL
@@ -32,5 +32,30 @@ services:
         condition: service_healthy        # attend que MySQL soit prête
     restart: on-failure
 
+  # Prometheus : collecte les métriques de l'application toutes les 15 s
+  prometheus:
+    image: prom/prometheus
+    container_name: studentmang-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - app
+
+  # Grafana : affiche les métriques de Prometheus dans un dashboard
+  grafana:
+    image: grafana/grafana
+    container_name: studentmang-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   mysql-data:
+  grafana-data:
