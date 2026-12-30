@@ -1,0 +1,36 @@
+# Livraison continue : l'application Spring Boot + sa base MySQL, lancées ensemble
+services:
+
+  # Base de données MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: studentmang-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test_db
+    volumes:
+      - mysql-data:/var/lib/mysql        # les données survivent au redémarrage
+    healthcheck:                          # "prête" seulement quand MySQL répond
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Application Spring Boot (image construite avec le Dockerfile de ce dossier)
+  app:
+    image: azeeeeeeez/studentmang-app:latest
+    build: .
+    container_name: studentmang-app
+    ports:
+      - "8089:8080"                       # machine:conteneur
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      mysql:
+        condition: service_healthy        # attend que MySQL soit prête
+    restart: on-failure
+
+volumes:
+  mysql-data:
