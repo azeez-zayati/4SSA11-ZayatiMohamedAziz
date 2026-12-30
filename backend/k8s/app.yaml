@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: azeeeeeeez/studentmang-app:latest   # image publiée par Jenkins sur Docker Hub
+          image: azeeeeeeez/zayatimohamedaziz-4ssa11-gestionprojets:latest   # image publiée par Jenkins sur Docker Hub
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

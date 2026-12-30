@@ -18,7 +18,7 @@ services:
 
   # Application Spring Boot (image construite avec le Dockerfile de ce dossier)
   app:
-    image: azeeeeeeez/studentmang-app:latest
+    image: azeeeeeeez/zayatimohamedaziz-4ssa11-gestionprojets:latest
     build: .
     container_name: studentmang-app
     ports:
